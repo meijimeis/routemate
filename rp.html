@@ -1,0 +1,52 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Routemate — Reset</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    body{font-family:system-ui,Arial,Helvetica,sans-serif;margin:0;padding:0}
+    .center{display:flex;height:100vh;align-items:center;justify-content:center;flex-direction:column}
+  </style>
+</head>
+<body>
+  <div class="center">
+    <p>Redirecting…</p>
+    <p id="hint" style="font-size:13px;color:#666"></p>
+  </div>
+  <script>
+    (function(){
+      const params = new URLSearchParams(window.location.search);
+      const accessToken = params.get('access_token') || params.get('token') || params.get('accessToken');
+      const qs = window.location.search || '';
+
+      // PRODUCTION scheme — opens the installed app (standalone build)
+      const productionTarget = 'routemate://reset-password' + qs;
+
+      // DEV fallback for Expo Go: set this to the exact exp:// URL Metro shows when you run 'npx expo start'
+      // Example: exp://192.168.1.12:19000/--/reset-password
+      const devExp = 'exp://127.0.0.1:19000/--/reset-password' + qs; // <- replace with Metro URL or tunnel URL when testing
+
+      // Decide: if running on localhost or environment looks like dev, use devExp
+      const host = location.hostname;
+      const useDev = host === 'localhost' || host === '127.0.0.1' || host.includes('netlify.app') && window.location.search.includes('dev=true');
+
+      const target = useDev ? devExp : productionTarget;
+
+      if (!accessToken) {
+        document.getElementById('hint').textContent = 'No token found — open the link from your email or request a new reset.';
+        return;
+      }
+
+      // Redirect immediately
+      window.location.replace(target);
+
+      // Fallback UI
+      setTimeout(() => {
+        const hint = document.getElementById('hint');
+        hint.innerHTML = 'If nothing happened, <a href="' + target + '">tap here to open the app</a> or copy this URL: ' + target;
+      }, 1200);
+    })();
+  </script>
+</body>
+</html>
